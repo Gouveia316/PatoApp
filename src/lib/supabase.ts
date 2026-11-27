@@ -5,8 +5,11 @@ import { createClient } from '@supabase/supabase-js'
 const DEFAULT_URL = 'https://bmwtybjwkmhkvnrccnie.supabase.co'
 const DEFAULT_KEY = 'sb_publishable_Ul7ZMVh8GjNn5azvFG_3Xg_gdgyNCKA'
 
-const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim().replace(/\/rest\/v1\/?$/, '') || DEFAULT_URL
-const anon = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || DEFAULT_KEY
+// Only trust env values that look right (a mistyped Vercel variable once broke login).
+const envUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '')
+const envKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()
+const url = envUrl && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(envUrl) ? envUrl : DEFAULT_URL
+const anon = envKey && /^(sb_publishable_|eyJ)/.test(envKey) ? envKey : DEFAULT_KEY
 
 export const isConfigured = Boolean(url && anon)
 
